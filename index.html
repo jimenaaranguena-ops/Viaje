@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asia 2026">
+<meta name="theme-color" content="#18130f">
+<title>Asia 2026 ✈️</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f1ea;--s:#fff;--s2:#faf7f2;--b:#e6dfd4;--b2:#ccc4b8;
+  --tx:#1a1410;--mu:#6b6258;--hi:#aaa098;
+  --grn:#2d6a4f;--gl:#e8f4ee;--gm:#52b788;
+  --red:#c9533a;--rl:#fdf0ed;
+  --amb:#a85f0e;--al:#fdf3e7;
+  --blu:#1a4f7a;--bll:#eaf1f8;
+  --pk:#8b3464;--pkl:#faedf4;
+  --pur:#5a3b8c;--pul:#f0ebfb;
+  --r:12px;--rs:8px;--rx:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh}
+
+/* HEADER */
+.hdr{background:#18130f;flex-shrink:0;padding-top:env(safe-area-inset-top,0)}
+.hdr-in{padding:13px 16px 0}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:11px}
+.ttl{font-family:'DM Serif Display',serif;font-size:1.25rem;color:#f5f1ea;line-height:1.2}
+.sub{font-size:11px;color:#8a7f75;margin-top:2px}
+.pct-w{text-align:right;flex-shrink:0}
+.pct-l{font-size:10px;color:#8a7f75}
+.pct-n{font-size:20px;font-weight:600;color:var(--gm);line-height:1}
+.pb{height:2px;background:#2c2520}
+.pbf{height:100%;background:var(--gm);transition:width .4s;width:0}
+
+/* NAV */
+.nav{background:#18130f;display:flex;flex-shrink:0;border-top:1px solid #2c2520;padding-bottom:max(env(safe-area-inset-bottom,0px),8px)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;border:none;background:transparent;cursor:pointer;color:#5a5248;font-family:'DM Sans',sans-serif;transition:color .15s;min-width:0}
+.nb.on{color:var(--gm)}
+.nb svg{width:20px;height:20px;stroke-width:1.8;fill:none;stroke:currentColor}
+.nb span{font-size:9px;font-weight:500;white-space:nowrap}
+
+/* SCROLL */
+.scrl{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.scrl-in{padding:14px 13px calc(20px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+
+/* SECTION */
+.sec-hdr{margin-bottom:12px}
+.sec-ttl{font-family:'DM Serif Display',serif;font-size:1.25rem}
+.sec-sub{font-size:12px;color:var(--mu);margin-top:2px}
+.divider{height:1px;background:var(--b);margin:14px 0}
+.sec-lbl{font-size:13px;font-weight:600;margin:14px 0 8px}
+
+/* TRANSFER / CITY */
+.xfr{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:16px 0 5px;background:var(--bll);border-left:3px solid var(--blu);border-radius:0 var(--rs) var(--rs) 0;font-size:13px;font-weight:600;color:var(--blu)}
+.city{display:flex;align-items:baseline;gap:8px;margin:2px 0 9px}
+.city-n{font-family:'DM Serif Display',serif;font-size:1.15rem}
+.city-nt{font-size:12px;color:var(--mu)}
+
+/* ══ UNIVERSAL EDITABLE LIST ══
+   Every item has: drag handle | checkbox/dot | text | edit | delete
+*/
+.elist{list-style:none}
+
+/* DAY CARD */
+.dc{background:var(--s);border:1px solid var(--b);border-radius:var(--r);margin-bottom:7px;overflow:hidden}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.dh:active{background:var(--s2)}
+.ddate{font-size:11px;font-weight:600;color:var(--mu);min-width:42px}
+.dtitle{flex:1;font-size:13px;font-weight:600;line-height:1.3}
+.dprog{font-size:11px;color:var(--hi);white-space:nowrap}
+.dprog.ok{color:var(--gm);font-weight:600}
+.chv{font-size:10px;color:var(--hi);transition:transform .2s;flex-shrink:0}
+.chv.o{transform:rotate(90deg)}
+.dbody{border-top:1px solid var(--b);display:none}
+.dbody.o{display:block}
+.tsec{padding:8px 12px 4px}
+.tsec+.tsec{border-top:1px solid var(--b)}
+.tslbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--hi);margin-bottom:5px}
+
+/* ── ITEM ROW (used everywhere) ── */
+.item-row{
+  display:flex;align-items:center;gap:0;
+  padding:3px 0;
+  border-radius:var(--rs);
+  transition:background .1s;
+  position:relative;
+}
+.item-row.dragging{opacity:.4;background:var(--s2);}
+.item-row.drag-over{border-top:2px solid var(--grn);}
+
+/* drag handle */
+.drag-h{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  color:var(--hi);cursor:grab;flex-shrink:0;font-size:14px;touch-action:none;
+}
+.drag-h:active{cursor:grabbing;color:var(--mu)}
+
+/* checkbox (for tasks) */
+.ckb{
+  width:18px;height:18px;border-radius:5px;border:1.5px solid var(--b2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:transparent;font-weight:700;cursor:pointer;
+  transition:all .15s;margin-right:8px;
+}
+.item-row.dk .ckb{background:var(--grn);border-color:var(--grn);color:#fff}
+.item-row.dk .itxt{text-decoration:line-through;color:var(--hi)}
+
+/* dot (for meals — goes gray) */
+.meal-dot{
+  width:18px;height:18px;border-radius:50%;border:1.5px solid var(--b2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:transparent;font-weight:700;cursor:pointer;
+  transition:all .15s;margin-right:8px;
+}
+.item-row.eaten .meal-dot{background:var(--b2);border-color:var(--b2);color:#fff}
+.item-row.eaten .itxt{text-decoration:line-through;color:var(--hi)}
+
+/* text */
+.itxt{
+  flex:1;font-size:13px;line-height:1.4;outline:none;
+  border:none;background:transparent;color:var(--tx);
+  font-family:'DM Sans',sans-serif;padding:2px 0;
+  cursor:text;min-width:0;
+}
+.itxt.bold{font-weight:700;}
+.item-row.dk .itxt,.item-row.eaten .itxt{color:var(--hi)}
+
+/* action btns */
+.item-del{
+  width:26px;height:26px;border:none;background:transparent;
+  color:var(--hi);cursor:pointer;font-size:16px;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;border-radius:5px;
+  opacity:0;transition:opacity .15s;
+}
+.item-row:hover .item-del,.item-row:focus-within .item-del{opacity:1}
+
+/* badges */
+.tbadge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--rx);flex-shrink:0;margin-left:4px}
+.tb-t{background:var(--bll);color:var(--blu)}
+.tb-h{background:var(--pkl);color:var(--pk)}
+.tb-i{background:var(--pul);color:var(--pur)}
+
+/* ADD ROW */
+.arow{display:flex;gap:7px;padding:6px 12px 10px}
+.ainp{flex:1;font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 10px;border:1px dashed var(--b2);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none}
+.ainp:focus{border-color:var(--grn);border-style:solid}
+.abtn{padding:8px 13px;border:none;border-radius:var(--rs);background:var(--gl);color:var(--grn);font-size:20px;font-weight:600;cursor:pointer;line-height:1}
+.abtn:active{background:var(--grn);color:#fff}
+
+/* ── MEAL CARDS ── */
+.meal-card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);margin-bottom:7px;overflow:hidden}
+.meal-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.meal-hdr:active{background:var(--s2)}
+.meal-date{font-size:11px;font-weight:600;color:var(--mu);min-width:42px}
+.meal-title{flex:1;font-size:13px;font-weight:600}
+.meal-body{border-top:1px solid var(--b);display:none}
+.meal-body.o{display:block}
+.msec{padding:8px 12px 4px}
+.msec+.msec{border-top:1px solid var(--b)}
+.mtype{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;padding:3px 8px;border-radius:var(--rx);display:inline-block}
+.mtype-bk{background:#fff8e7;color:#8a6000}
+.mtype-al{background:#e8f4ee;color:#2d6a4f}
+.mtype-mr{background:#fdf3e7;color:#a85f0e}
+.mtype-cn{background:#faedf4;color:#8b3464}
+.madd{display:flex;gap:7px;padding:6px 12px 10px;align-items:center}
+.madd-i{flex:1;font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 10px;border:1px dashed var(--b2);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none}
+.madd-i:focus{border-color:var(--grn);border-style:solid}
+.madd-b{padding:7px 12px;border:none;border-radius:var(--rs);background:var(--gl);color:var(--grn);font-size:18px;font-weight:600;cursor:pointer;line-height:1}
+.madd-b:active{background:var(--grn);color:#fff}
+
+/* ── FOOD TAGS (qué comer tab) ── */
+.fc{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:13px;margin-bottom:9px}
+.fdest{font-family:'DM Serif Display',serif;font-size:1rem;margin-bottom:9px}
+.ftags{display:flex;flex-wrap:wrap;gap:6px}
+.ft{
+  font-size:12px;padding:5px 11px;border-radius:var(--rx);
+  background:var(--bg);color:var(--mu);border:1px solid var(--b);
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:all .15s;position:relative;display:inline-flex;align-items:center;gap:4px;
+}
+.ft.e{background:var(--grn);color:#fff;border-color:var(--grn)}
+.ft.bold-item{font-weight:700}
+.ft-del{
+  font-size:12px;color:inherit;opacity:0;background:transparent;
+  border:none;cursor:pointer;padding:0;line-height:1;margin-left:2px;
+}
+.ft:hover .ft-del{opacity:.7}
+.fadd{display:flex;gap:6px;margin-top:9px}
+.fadd-i{flex:1;font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 10px;border:1px dashed var(--b2);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none}
+.fadd-i:focus{border-color:var(--grn);border-style:solid}
+.fadd-b{padding:7px 11px;border:none;border-radius:var(--rs);background:var(--gl);color:var(--grn);font-size:17px;cursor:pointer}
+.fadd-b:active{background:var(--grn);color:#fff}
+
+/* ── HOTELS / PASAJES ── */
+.hc{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:13px;margin-bottom:9px;position:relative}
+.hclbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--hi);margin-bottom:3px}
+.hcname{font-family:'DM Serif Display',serif;font-size:.95rem;margin-bottom:2px}
+.hcdet{font-size:12px;color:var(--mu);margin-bottom:8px;line-height:1.4}
+.halert{font-size:12px;color:var(--red);background:var(--rl);padding:6px 10px;border-radius:var(--rs);margin-bottom:8px}
+.llbl{font-size:11px;color:var(--hi);margin-bottom:4px}
+.lrow{display:flex;gap:6px}
+.linp{flex:1;font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 10px;border:1px solid var(--b);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none;min-width:0}
+.linp:focus{border-color:var(--grn)}
+.lbtn{padding:8px 12px;border:1px solid var(--b);border-radius:var(--rs);background:transparent;color:var(--mu);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.lbtn:active{background:var(--grn);color:#fff;border-color:var(--grn)}
+.st-ok{font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--rx);background:var(--gl);color:var(--grn);display:inline-block;margin-bottom:8px}
+.st-p{font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--rx);background:var(--al);color:var(--amb);display:inline-block;margin-bottom:8px}
+.card-del{position:absolute;top:10px;right:10px;background:transparent;border:none;font-size:16px;color:var(--hi);cursor:pointer;opacity:0;transition:opacity .15s}
+.hc:hover .card-del{opacity:.7}
+.card-del:active{color:var(--red);opacity:1}
+
+/* ADD CARD FORM */
+.add-form{background:var(--s);border:1px dashed var(--b2);border-radius:var(--r);padding:12px;margin-bottom:9px}
+.add-form input,.add-form textarea{
+  width:100%;font-family:'DM Sans',sans-serif;font-size:13px;
+  padding:8px 10px;border:1px solid var(--b);border-radius:var(--rs);
+  background:var(--bg);color:var(--tx);outline:none;margin-bottom:8px;
+}
+.add-form input:focus,.add-form textarea:focus{border-color:var(--grn)}
+.add-form textarea{resize:vertical;min-height:60px}
+.add-form-btn{padding:9px 18px;border:none;border-radius:var(--rs);background:var(--grn);color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.add-form-btn:active{background:#245a40}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="hdr"><div class="hdr-in">
+  <div class="hdr-top">
+    <div><div class="ttl">✈️ Asia — Mayo 2026</div><div class="sub">Seúl · Busan · Okinawa · Osaka · Kioto · Tokio</div></div>
+    <div class="pct-w"><div class="pct-l">completado</div><div class="pct-n"><span id="pct">0</span>%</div></div>
+  </div>
+</div><div class="pb"><div class="pbf" id="pbf"></div></div></div>
+
+<div class="scrl" id="scrl"><div class="scrl-in">
+
+<!-- ════════════ TAB 1: ITINERARIO ════════════ -->
+<div class="tab on" id="tab-it">
+
+<div class="xfr">✈️ Vuelo Buenos Aires → Seúl · Salida 22:00</div>
+<div class="city"><span class="city-n">🇰🇷 Seúl</span><span class="city-nt">3 noches · Stay Ohana</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d1')"><span class="ddate">14 May</span><span class="dtitle">Llegada — Myeongdong</span><span class="dprog" id="dp-d1"></span><span class="chv" id="cv-d1">▶</span></div>
+<div class="dbody" id="d1">
+  <div class="tsec"><div class="tslbl">Actividades</div><ul class="elist" id="tl-d1-0"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d1','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d1','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d2')"><span class="ddate">15 May</span><span class="dtitle">Bukchon · Gyeongbokgung · Insadong</span><span class="dprog" id="dp-d2"></span><span class="chv" id="cv-d2">▶</span></div>
+<div class="dbody" id="d2">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d2-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d2-1"></ul></div>
+  <div class="tsec"><div class="tslbl">Noche</div><ul class="elist" id="tl-d2-2"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d2','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d2','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d3')"><span class="ddate">16 May</span><span class="dtitle">Seongsu · Gangnam · Namsan Tower</span><span class="dprog" id="dp-d3"></span><span class="chv" id="cv-d3">▶</span></div>
+<div class="dbody" id="d3">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d3-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d3-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d3','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d3','0')">+</button></div>
+</div></div>
+
+<div class="xfr">🚆 Tren Seúl → Busan · Salida 8:57 / Llegada 11:15</div>
+<div class="city"><span class="city-n">🇰🇷 Busan</span><span class="city-nt">2 noches · MAMA Guesthouse Haeundae</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d4')"><span class="ddate">17 May</span><span class="dtitle">Llegada · Haeundae · Gwanganli Beach</span><span class="dprog" id="dp-d4"></span><span class="chv" id="cv-d4">▶</span></div>
+<div class="dbody" id="d4">
+  <div class="tsec"><div class="tslbl">Llegada</div><ul class="elist" id="tl-d4-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d4-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d4','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d4','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d5')"><span class="ddate">18 May</span><span class="dtitle">Templo Haedong · Cheongsapo · Sky Capsule</span><span class="dprog" id="dp-d5"></span><span class="chv" id="cv-d5">▶</span></div>
+<div class="dbody" id="d5">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d5-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d5-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d5','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d5','0')">+</button></div>
+</div></div>
+
+<div class="xfr">✈️ Vuelo Busan → Okinawa · 8:00 / 10:00</div>
+<div class="city"><span class="city-n">🇯🇵 Okinawa</span><span class="city-nt">3 noches · Y's CABIN&HOTEL Naha</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d6')"><span class="ddate">19 May</span><span class="dtitle">Llegada · American Village · Sunset Beach</span><span class="dprog" id="dp-d6"></span><span class="chv" id="cv-d6">▶</span></div>
+<div class="dbody" id="d6">
+  <div class="tsec"><div class="tslbl">Llegada</div><ul class="elist" id="tl-d6-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Actividades</div><ul class="elist" id="tl-d6-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d6','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d6','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d7')"><span class="ddate">20 May</span><span class="dtitle">Isla Tokashiki — Aharen Beach</span><span class="dprog" id="dp-d7"></span><span class="chv" id="cv-d7">▶</span></div>
+<div class="dbody" id="d7">
+  <div class="tsec"><div class="tslbl">Actividades</div><ul class="elist" id="tl-d7-0"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d7','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d7','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d8')"><span class="ddate">21 May</span><span class="dtitle">Isla Zamami — Snorkel & Bici</span><span class="dprog" id="dp-d8"></span><span class="chv" id="cv-d8">▶</span></div>
+<div class="dbody" id="d8">
+  <div class="tsec"><div class="tslbl">Actividades</div><ul class="elist" id="tl-d8-0"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d8','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d8','0')">+</button></div>
+</div></div>
+
+<div class="xfr">✈️ Vuelo Okinawa → Osaka · 12:30 / 14:35</div>
+<div class="city"><span class="city-n">🇯🇵 Osaka</span><span class="city-nt">2 noches · Hostel Mitsuwaya</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d9')"><span class="ddate">22 May</span><span class="dtitle">Llegada · Umeda Sky Building · Dotonbori</span><span class="dprog" id="dp-d9"></span><span class="chv" id="cv-d9">▶</span></div>
+<div class="dbody" id="d9">
+  <div class="tsec"><div class="tslbl">Llegada</div><ul class="elist" id="tl-d9-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d9-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d9','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d9','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d10')"><span class="ddate">23 May</span><span class="dtitle">Katsuo-ji · Free Walking Tour · Castillo</span><span class="dprog" id="dp-d10"></span><span class="chv" id="cv-d10">▶</span></div>
+<div class="dbody" id="d10">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d10-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d10-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d10','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d10','0')">+</button></div>
+</div></div>
+
+<div class="xfr">🚆 Tren Osaka → Nara (8:00→9:00) → Kioto (16:00→17:00)</div>
+<div class="city"><span class="city-n">🇯🇵 Kioto</span><span class="city-nt">3 noches · Piece Hostel Sanjo</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d11')"><span class="ddate">24 May</span><span class="dtitle">Nara 🦌 → Gion · Pontocho Alley</span><span class="dprog" id="dp-d11"></span><span class="chv" id="cv-d11">▶</span></div>
+<div class="dbody" id="d11">
+  <div class="tsec"><div class="tslbl">Mañana — Nara</div><ul class="elist" id="tl-d11-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde — Kioto</div><ul class="elist" id="tl-d11-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d11','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d11','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d12')"><span class="ddate">25 May</span><span class="dtitle">Fushimi Inari · Kiyomizudera · Free Tour</span><span class="dprog" id="dp-d12"></span><span class="chv" id="cv-d12">▶</span></div>
+<div class="dbody" id="d12">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d12-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d12-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d12','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d12','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d13')"><span class="ddate">26 May</span><span class="dtitle">Arashiyama · Kinkaku-ji · Nishiki Market</span><span class="dprog" id="dp-d13"></span><span class="chv" id="cv-d13">▶</span></div>
+<div class="dbody" id="d13">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d13-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d13-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d13','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d13','0')">+</button></div>
+</div></div>
+
+<div class="xfr">🚆 Tren Kioto → Tokio · 8:00 / 10:00 · Asientos E lado izquierdo</div>
+<div class="city"><span class="city-n">🇯🇵 Tokio</span><span class="city-nt">4 noches · Resol Poshtel Asakusa</span></div>
+
+<div class="dc"><div class="dh" onclick="tog('d14')"><span class="ddate">27 May</span><span class="dtitle">Llegada · Sumida River · Senso-ji de noche</span><span class="dprog" id="dp-d14"></span><span class="chv" id="cv-d14">▶</span></div>
+<div class="dbody" id="d14">
+  <div class="tsec"><div class="tslbl">Llegada</div><ul class="elist" id="tl-d14-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d14-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d14','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d14','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d15')"><span class="ddate">28 May</span><span class="dtitle">Asakusa Free Tour · Ueno · Akihabara</span><span class="dprog" id="dp-d15"></span><span class="chv" id="cv-d15">▶</span></div>
+<div class="dbody" id="d15">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d15-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d15-1"></ul></div>
+  <div class="tsec"><div class="tslbl">Noche</div><ul class="elist" id="tl-d15-2"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d15','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d15','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d16')"><span class="ddate">29 May</span><span class="dtitle">Harajuku · Shibuya · Shinjuku Free Tour</span><span class="dprog" id="dp-d16"></span><span class="chv" id="cv-d16">▶</span></div>
+<div class="dbody" id="d16">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d16-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde</div><ul class="elist" id="tl-d16-1"></ul></div>
+  <div class="tsec"><div class="tslbl">Noche</div><ul class="elist" id="tl-d16-2"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d16','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d16','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d17')"><span class="ddate">30 May</span><span class="dtitle">Yanaka · Tsukiji · Ginza · Tokyo Tower</span><span class="dprog" id="dp-d17"></span><span class="chv" id="cv-d17">▶</span></div>
+<div class="dbody" id="d17">
+  <div class="tsec"><div class="tslbl">Mañana</div><ul class="elist" id="tl-d17-0"></ul></div>
+  <div class="tsec"><div class="tslbl">Tarde / Noche</div><ul class="elist" id="tl-d17-1"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d17','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d17','0')">+</button></div>
+</div></div>
+
+<div class="dc"><div class="dh" onclick="tog('d18')"><span class="ddate">31 May</span><span class="dtitle">Últimas compras · Vuelo ✈️ Buenos Aires</span><span class="dprog" id="dp-d18"></span><span class="chv" id="cv-d18">▶</span></div>
+<div class="dbody" id="d18">
+  <div class="tsec"><div class="tslbl">Último día</div><ul class="elist" id="tl-d18-0"></ul></div>
+  <div class="arow"><input class="ainp" placeholder="+ Agregar actividad…" onkeydown="addIK(event,this,'d18','0')"><button class="abtn" onclick="addIK({key:'Enter'},this.previousElementSibling,'d18','0')">+</button></div>
+</div></div>
+
+<!-- TOURS -->
+<div class="divider"></div>
+<div class="sec-lbl">📍 Tours & Actividades</div>
+<div id="tours-list"></div>
+<div class="add-form" id="tour-add-form">
+  <input id="tour-name" placeholder="Nombre del tour…">
+  <input id="tour-det" placeholder="Detalles (horario, ciudad…)">
+  <input id="tour-link" placeholder="Link (opcional)">
+  <button class="add-form-btn" onclick="addTour()">Agregar tour</button>
+</div>
+
+<div class="divider"></div>
+<div class="sec-lbl">📋 Pendientes importantes</div>
+<div id="pendientes-list"></div>
+<div class="add-form">
+  <input id="pend-name" placeholder="Pendiente…">
+  <button class="add-form-btn" onclick="addPendiente()">Agregar</button>
+</div>
+
+</div><!-- /tab-it -->
+
+
+<!-- ════════════ TAB 2: COMIDAS ════════════ -->
+<div class="tab" id="tab-meals">
+<div class="sec-hdr"><div class="sec-ttl">Comidas por día</div><div class="sec-sub">Tocá para marcar en gris · ✎ editar · ✕ borrar · arrastrar para reordenar</div></div>
+<div id="meals-container"></div>
+</div>
+
+
+<!-- ════════════ TAB 3: QUÉ COMER ════════════ -->
+<div class="tab" id="tab-food">
+<div class="sec-hdr"><div class="sec-ttl">Qué comer</div><div class="sec-sub">Verde = ya lo probé · Negrita = favoritos del Excel · + agregar · ✕ borrar</div></div>
+<div id="food-container"></div>
+</div>
+
+
+<!-- ════════════ TAB 4: HOTELES ════════════ -->
+<div class="tab" id="tab-ht">
+<div class="sec-hdr"><div class="sec-ttl">Hoteles</div><div class="sec-sub">Links de reservas · ✕ para eliminar · + para agregar</div></div>
+<div id="hotels-list"></div>
+<div class="add-form">
+  <input id="h-city" placeholder="Ciudad / noches…">
+  <input id="h-name" placeholder="Nombre del hotel…">
+  <input id="h-dates" placeholder="Fechas…">
+  <input id="h-link" placeholder="Link de reserva…" type="url">
+  <button class="add-form-btn" onclick="addHotel()">Agregar hotel</button>
+</div>
+</div>
+
+
+<!-- ════════════ TAB 5: PASAJES ════════════ -->
+<div class="tab" id="tab-ps">
+<div class="sec-hdr"><div class="sec-ttl">Pasajes</div><div class="sec-sub">Vuelos, trenes y ferries · ✕ para eliminar · + para agregar</div></div>
+<div id="pasajes-list"></div>
+<div class="add-form">
+  <input id="p-lbl" placeholder="Tipo (Vuelo / Tren / Ferry…)">
+  <input id="p-name" placeholder="Ruta (ej: Buenos Aires → Seúl)">
+  <input id="p-det" placeholder="Fecha, horario, precio…">
+  <input id="p-link" placeholder="Link de reserva…" type="url">
+  <button class="add-form-btn" onclick="addPasaje()">Agregar pasaje</button>
+</div>
+</div>
+
+</div></div><!-- /scrl-in /scrl -->
+
+<nav class="nav">
+  <button class="nb on" id="nb-it" onclick="sw('it')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Itinerario</span></button>
+  <button class="nb" id="nb-meals" onclick="sw('meals')"><svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6h3.5a1.5 1.5 0 011.5 1.5V22"/></svg><span>Comidas</span></button>
+  <button class="nb" id="nb-food" onclick="sw('food')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg><span>Qué comer</span></button>
+  <button class="nb" id="nb-ht" onclick="sw('ht')"><svg viewBox="0 0 24 24"><path d="M3 22V8l9-6 9 6v14"/><path d="M9 22V12h6v10"/></svg><span>Hoteles</span></button>
+  <button class="nb" id="nb-ps" onclick="sw('ps')"><svg viewBox="0 0 24 24"><path d="M17.5 7H3a1 1 0 000 2h1.5L6 14H3a1 1 0 000 2h14a1 1 0 000-2h-3l1.5-5H17a1 1 0 000-2z"/><path d="M7 18a1 1 0 102 0 1 1 0 00-2 0M13 18a1 1 0 102 0 1 1 0 00-2 0M22 9l-4-4-4 4M18 5v8"/></svg><span>Pasajes</span></button>
+</nav>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+
+const IT_DATA = {
+  'd1-0': [{t:"Llegada Seúl — 16:00 hs"},{t:"Dejar el equipaje — Stay Ohana",b:'tb-h'},{t:"Myeongdong — paseo tranquilo"}],
+  'd2-0': [{t:"Bukchon Hanok Village — 8:00 am"},{t:"Samcheongdong Hotteok"},{t:"Gyeongbokgung — entrada 9:00 + cambio guardia 10:00"},{t:"Free Walking Tour Seoul — 11:00 am (2 hs)",b:'tb-t'}],
+  'd2-1': [{t:"Insadong — callejeo"},{t:"Jogyesa Temple"},{t:"Ikseon-dong — calles antiguas y cafés ☕"},{t:"Cheong Su Dang — café Ghibli ☕",b:'tb-c'},{t:"Dotori Garden — merienda ☕",b:'tb-c'},{t:"Paseo Cheonggyecheon Stream"}],
+  'd2-2': [{t:"Gwangjang Market — comida callejera"}],
+  'd3-0': [{t:"Desayuno: Isaac Toast"},{t:"Deoksugung · Sungnyemun"}],
+  'd3-1': [{t:"Seongsu — perro gigante · Saltbread · Dalim Bread"},{t:"Gangnam — estatua Gangnam Style"},{t:"COEX Mall + Starfield Library"},{t:"Namsan Tower — atardecer 17:30–18:30"},{t:"Últimas compras · Itaewon / Myeongdong"}],
+  'd4-0': [{t:"Tren desde Seúl — Llegada 11:15"},{t:"Dejar equipaje — MAMA Guesthouse Haeundae",b:'tb-h'}],
+  'd4-1': [{t:"Haeundae Beach"},{t:"Gamcheon Culture Village (si da el tiempo)"},{t:"Nampo-dong · Mercado Jagalchi — salir 17:30"},{t:"Gwanganli Beach — atardecer 18:30"},{t:"🚁 Show de drones en la playa (gwangallimdrone.co.kr)",b:'tb-i'}],
+  'd5-0': [{t:"Desayuno: Casa Busano — pastel con pastelera"},{t:"Templo Haedong Yonggungsa (junto al mar)"},{t:"Cheongsapo"}],
+  'd5-1': [{t:"Caminata Cheongsapo → Mipo"},{t:"Sky Capsule — Mipo → Cheongsapo 🎡",b:'tb-i'},{t:"Haeundae Market Food Stalls"}],
+  'd6-0': [{t:"Vuelo desde Busan — Llegada 10:00"},{t:"Check-in Y's CABIN&HOTEL Naha Kokusai Street",b:'tb-h'}],
+  'd6-1': [{t:"Santuario Naminoue · Fukushuen Garden"},{t:"American Village — 45 min"},{t:"Sunset Beach — atardecer"}],
+  'd7-0': [{t:"Ferry a Tokashiki Island",b:'tb-i'},{t:"Aharen Beach · Tokashiku Beach"},{t:"Aharena Observation Deck · Calle Yachimun"}],
+  'd8-0': [{t:"Ferry a Zamami Island",b:'tb-t'},{t:"Furuzamami Beach · Snorkel Nakamura"},{t:"Alquiler de bici para recorrer la isla"}],
+  'd9-0': [{t:"Vuelo desde Okinawa — Llegada 14:35"},{t:"Check-in Hostel Mitsuwaya Osaka",b:'tb-h'}],
+  'd9-1': [{t:"Umeda Sky Building — atardecer"},{t:"Dotonbori — comida callejera 🐙"}],
+  'd10-0': [{t:"Templo Katsuo-ji — 8:00 am"}],
+  'd10-1': [{t:"Free Walking Tour Osaka — 14:30 (3 hs)",b:'tb-t'},{t:"Santuario Yasaka · Dotonbori (Cartel Glico)"},{t:"Templo Hozenji · Den Den Town · Shinsekai"},{t:"Castillo de Osaka · Namba / Dotonbori noche"}],
+  'd11-0': [{t:"Parque de Nara — ciervos 🦌"},{t:"Todai-ji — Gran Buda · Santuario Kasuga Taisha"}],
+  'd11-1': [{t:"Tren a Kioto — Llegada 17:00"},{t:"Check-in Piece Hostel Sanjo",b:'tb-h'},{t:"Gion — barrio de geishas · Santuario Yasaka"},{t:"Pontocho Alley — cena 🏮"}],
+  'd12-0': [{t:"Fushimi Inari Taisha — 7:00 am (torii naranjas)"},{t:"Kiyomizu-dera · Sannenzaka · Ninenzaka"},{t:"Yasaka Pagoda (Hōkan-ji) 📸"}],
+  'd12-1': [{t:"Free Walking Tour Kioto — 15:00 (2h45)",b:'tb-t'},{t:"Camino del Filósofo · Santuario Otoyo · Nanzen-ji"},{t:"Cuesta Keage · Santuario Yasaka"}],
+  'd13-0': [{t:"Arashiyama — Bosque de Bambú — 7:00 am"},{t:"Tenryu-ji Temple"}],
+  'd13-1': [{t:"Kinkaku-ji — Pabellón Dorado"},{t:"Ginjo Ramen y luego subir a Nishiki Market"},{t:"Kawaramachi dori Street — callejeo nocturno"}],
+  'd14-0': [{t:"Llegada desde Kioto — 10:00"},{t:"Check-in Resol Poshtel Tokyo Asakusa",b:'tb-h'},{t:"Activar E-SIM · Comprar Suica (tarjeta transporte)",b:'tb-i'}],
+  'd14-1': [{t:"Sumida River + Kuramae"},{t:"Senso-ji Temple de noche · Cena en Asakusa"}],
+  'd15-0': [{t:"Free Walking Tour Asakusa — 9:00 (2–2.30 hs)",b:'tb-t'},{t:"Sumida River · Kaminarimon · Nakamise Street · Senso-ji"}],
+  'd15-1': [{t:"Ueno Park · Shinobazu Pond · Bentendo Temple"},{t:"Almuerzo en Ameya-Yokochō"}],
+  'd15-2': [{t:"Akihabara — Radio Kaikan · Super Potato · Arcades GiGO"}],
+  'd16-0': [{t:"Desayuno: Im Donut? — Harajuku"},{t:"Meiji Jingu (bosque + barriles Soju + torii gigante)"},{t:"Takeshita Street · Wiggle Wiggle Store"}],
+  'd16-1': [{t:"Shibuya Crossing · Estatua de Hachiko 🐕 · Center Gai"}],
+  'd16-2': [{t:"Free Walking Tour Shinjuku — 18:30 (2.5–3 hs)",b:'tb-t'},{t:"Mirador Ayuntamiento (gratis) · Golden Gai · Kabukicho"}],
+  'd17-0': [{t:"Nezu Shrine (mini torii rojos) · Caminata hacia Yanaka"},{t:"Yanaka Ginza — casas tradicionales"}],
+  'd17-1': [{t:"Almuerzo: Tsukiji Fish Market 🐟"},{t:"Ginza — Chuo-dori · Uniqlo flagship"},{t:"Tokyo Tower — atardecer ✨"},{t:"Último Shibuya Crossing de noche"}],
+  'd18-0': [{t:"Últimas compras en Asakusa"},{t:"Checkout del hotel",b:'tb-h'},{t:"Salida al Aeropuerto Narita — 16:30"},{t:"Vuelo 20:40 → Buenos Aires (llegada 20:25 del 1 Jun) 🏠"}],
+};
+
+// b = badge class (tb-t, tb-h, tb-i, tb-c)
+// MEALS DATA: each entry = {type:'bk'|'al'|'mr'|'cn', name, bold}
+const MEALS_DATA = [
+  {day:'d1',label:'14 May · Seúl — Llegada',items:[
+    {type:'cn',name:'Myeongdong Kyoja',bold:false}
+  ]},
+  {day:'d2',label:'15 May · Seúl — Bukchon · Insadong',items:[
+    {type:'bk',name:'Samcheongdong Hotteok',bold:false},
+    {type:'al',name:'Insadong Hangane Bulgogi',bold:false},
+    {type:'al',name:'Tosokchon Samgyetang — Sopa de Ginseng',bold:false},
+    {type:'al',name:'Jirisan Restaurant — Menú tipo set',bold:false},
+    {type:'al',name:'Labab — Cadena de restaurante barato',bold:false},
+    {type:'mr',name:'Cheong Su Dang — Café Ghibli ☕',bold:false},
+    {type:'mr',name:'Dotori Garden — Café Ghibli ☕',bold:false},
+    {type:'cn',name:'Gwangjang Market',bold:false},
+  ]},
+  {day:'d3',label:'16 May · Seúl — Seongsu · Gangnam',items:[
+    {type:'bk',name:'Isaac Toast',bold:false},
+    {type:'al',name:'Saltbread in Seaside — panes de mantequilla',bold:false},
+    {type:'al',name:'Dalim Bread — pan en forma de oso',bold:false},
+    {type:'cn',name:'Korean BBQ sets individuales',bold:false},
+    {type:'cn',name:'Saemaeul Sikdang Itaewon',bold:false},
+    {type:'cn',name:'Wangbijib Myeongdong Main Store',bold:false},
+    {type:'cn',name:'Pig Company — Myeongdong',bold:false},
+  ]},
+  {day:'d4',label:'17 May · Busan — Llegada · Haeundae',items:[
+    {type:'al',name:'Obok Restaurant',bold:false},
+    {type:'al',name:'Miryang Sundae Dwaeji Gukbap (sopa cerdo + arroz)',bold:false},
+    {type:'al',name:'Milmyeon',bold:false},
+    {type:'cn',name:'Kyochon Chicken Gwanganri',bold:false},
+    {type:'cn',name:'BHC Chicken — Bburinkle chicken (el famoso)',bold:false},
+  ]},
+  {day:'d5',label:'18 May · Busan — Haedong · Sky Capsule',items:[
+    {type:'bk',name:'Casa Busano — Pastel con pastelera',bold:false},
+    {type:'al',name:'Cheongsapo Suminine — Parrilla de mariscos',bold:false},
+    {type:'al',name:'Cheongsapo Daritdol Observatory Seafood Street',bold:false},
+    {type:'cn',name:'Haeundae Market Food Stalls',bold:false},
+    {type:'cn',name:'Hong Kong Banjeom 0410 — Jajangmyeon',bold:false},
+  ]},
+  {day:'d6',label:'19 May · Okinawa — Llegada · American Village',items:[
+    {type:'cn',name:'Taco Rice Cafe Kijimuna',bold:false},
+    {type:'cn',name:"RuLer's TACORiCE Chatan",bold:false},
+    {type:'cn',name:'Earth Village Izakaya',bold:false},
+  ]},
+  {day:'d7',label:'20 May · Okinawa — Isla Tokashiki',items:[
+    {type:'cn',name:'Kukisai',bold:true},
+    {type:'cn',name:'Mikado',bold:false},
+    {type:'cn',name:'Shuri Soba',bold:false},
+    {type:'cn',name:'Yunangi',bold:false},
+    {type:'cn',name:'Soba Eibun',bold:false},
+  ]},
+  {day:'d8',label:'21 May · Okinawa — Isla Zamami',items:[
+    {type:'cn',name:'Kukisai',bold:true},
+    {type:'cn',name:'Yunangi',bold:false},
+    {type:'cn',name:'Urizun',bold:false},
+    {type:'cn',name:'Jettan',bold:false},
+  ]},
+  {day:'d9',label:'22 May · Osaka — Llegada · Dotonbori',items:[
+    {type:'mr',name:'MoonKEN — Bolitas rellenas de pastelera',bold:false},
+    {type:'cn',name:'Dotonbori callejero 🐙',bold:false},
+  ]},
+  {day:'d10',label:'23 May · Osaka — Katsuo-ji · Castillo',items:[
+    {type:'cn',name:'Daruma Shinsekai',bold:false},
+    {type:'cn',name:'Salmon Kat Namba',bold:false},
+    {type:'cn',name:'Hokkyokusei — Omurice',bold:true},
+  ]},
+  {day:'d11',label:'24 May · Nara 🦌 → Kioto · Gion',items:[
+    {type:'mr',name:'Panel Cafe — Fluffy Pancakes',bold:false},
+    {type:'mr',name:'Gokago — Matcha',bold:false},
+    {type:'cn',name:'Gyukatsu Kyoto Katsugyu — Carne tipo Tonkatsu',bold:false},
+    {type:'cn',name:'Tendon Makino — Tempura',bold:true},
+    {type:'cn',name:'Pontocho Alley 🏮',bold:false},
+  ]},
+  {day:'d12',label:'25 May · Kioto — Fushimi Inari · Free Tour',items:[
+    {type:'al',name:'Kyoto Engine Ramen',bold:false},
+    {type:'mr',name:'Karucha Kioto — Pasteles en forma de queso',bold:false},
+    {type:'cn',name:'Chao Chao Gyoza — Sanjo Kiyamachi',bold:false},
+  ]},
+  {day:'d13',label:'26 May · Kioto — Arashiyama · Kinkaku-ji',items:[
+    {type:'cn',name:'Ginjo Ramen Kubota',bold:false},
+  ]},
+  {day:'d14',label:'27 May · Tokio — Llegada · Asakusa',items:[
+    {type:'al',name:'Ichiran Ramen',bold:false},
+    {type:'mr',name:'Age3 — Sanguches rellenos de crema',bold:false},
+    {type:'mr',name:'Dolce Tacubo — Helado',bold:false},
+    {type:'cn',name:'Grill Grand — Omurice',bold:false},
+    {type:'cn',name:'Yoshikami — Omurice',bold:false},
+    {type:'cn',name:'CoCo Ichibanya Asakusa Kaminarimon — Curry',bold:true},
+  ]},
+  {day:'d15',label:'28 May · Tokio — Ueno · Akihabara',items:[
+    {type:'al',name:'Ramen Kamo to Negi — Ramen de Pato',bold:false},
+    {type:'cn',name:'Gyukatsu Matomura — Carne tipo Tonkatsu',bold:true},
+    {type:'cn',name:'Go! Go! Curry Akihabara',bold:false},
+    {type:'cn',name:'CoCo Ichibanya Akihabara',bold:false},
+  ]},
+  {day:'d16',label:'29 May · Tokio — Harajuku · Shibuya · Shinjuku',items:[
+    {type:'bk',name:'Im Donut? — Harajuku',bold:false},
+    {type:'al',name:'Uobei Shibuya — Sushi en Banda',bold:false},
+    {type:'al',name:'Tenkazushi Shibuya — Sushi en Banda',bold:false},
+    {type:'cn',name:'Soushi Menya Musashi (Tsukemen)',bold:false},
+    {type:'cn',name:'Omoide Yokocho — Yakitori 🍢',bold:true},
+  ]},
+  {day:'d17',label:'30 May · Tokio — Yanaka · Tsukiji · Tokyo Tower',items:[
+    {type:'al',name:'Tsukiji Fish Market 🐟',bold:false},
+    {type:'mr',name:'Happy Pancake',bold:false},
+    {type:'cn',name:'Tonkatsu Maisen Aoyama Honten 🌟',bold:false},
+  ]},
+  {day:'d18',label:'31 May · Tokio — Último día',items:[
+    {type:'al',name:'Sushiro — Sushi en Banda',bold:false},
+  ]},
+];
+
+const FOOD_DATA = [
+  {dest:'🇰🇷 Corea del Sur',id:'fg-kr',items:[
+    {n:'Korean BBQ',b:false},{n:'Pollo frito + cerveza',b:false},{n:'Bibimbap',b:false},
+    {n:'Japchae (fideos batata)',b:false},{n:'Mandu (dumplings)',b:false},{n:'Kimchi jjigae',b:false},
+    {n:'Sundubu jjigae (tofu)',b:false},{n:'Kimbap',b:false},{n:'Bulgogi',b:false},
+    {n:'Hotteok (pancake dulce)',b:false},{n:'Tteokbokki',b:false},{n:'Corn dog coreano',b:false},
+    {n:'Eomuk',b:false},{n:'Jajangmyeon',b:false},
+  ]},
+  {dest:'🇰🇷 Busan especial',id:'fg-bu',items:[
+    {n:'Dwaeji gukbap (sopa cerdo + arroz)',b:false},{n:'Milmyeon (fideos fríos)',b:false},{n:'Mariscos frescos (Cheongsapo)',b:false},
+  ]},
+  {dest:'🇯🇵 Okinawa',id:'fg-ok',items:[
+    {n:'Taco Rice',b:false},{n:'Okinawa Soba',b:false},{n:'Blue Seal Ice Cream',b:false},
+    {n:'Goya Champuru',b:false},{n:'Rafute (cerdo braseado)',b:false},{n:'Gyozas',b:false},{n:'Orion Beer 🍺',b:false},
+  ]},
+  {dest:'🇯🇵 Osaka',id:'fg-os',items:[
+    {n:'Takoyaki',b:false},{n:'Okonomiyaki',b:false},{n:'Kushikatsu',b:false},{n:'Omurice',b:false},
+  ]},
+  {dest:'🇯🇵 Kioto',id:'fg-ky',items:[
+    {n:'Tsukemen (tipo ramen)',b:false},{n:'Onigiri',b:false},{n:'Unagi — Anguila',b:false},
+    {n:'Ramen',b:false},{n:'Gyozas',b:false},{n:'Gyukatsu',b:false},{n:'Tempura',b:false},
+  ]},
+  {dest:'🇯🇵 Combini 🏪',id:'fg-co',items:[
+    {n:'Sandwich de huevo',b:false},{n:'Hotcake',b:false},{n:'Pollo Frito',b:false},
+    {n:'Helado Creme Brule',b:false},{n:'Sandwich de frutilla',b:false},{n:'Melon Pan',b:false},{n:'Onigiri',b:false},
+  ]},
+  {dest:'🇯🇵 Tokio',id:'fg-tk',items:[
+    {n:'Sushi',b:false},{n:'Tonkatsu',b:false},{n:'Melon Pan',b:false},{n:'Yakitori',b:false},
+    {n:'Ramen',b:false},{n:'Curry Japonés',b:false},{n:'Katsu Curry',b:false},
+    {n:'Yoshinoya (cadena)',b:false},{n:'Sukiya (cadena)',b:false},{n:'Omurice',b:false},
+  ]},
+];
+
+const HOTELS_DATA = [
+  {lbl:'🇰🇷 Seúl · 3 noches · 14–17 Mayo',name:'Stay Ohana',det:'',status:'ok',link:''},
+  {lbl:'🇰🇷 Busan · 2 noches · 17–19 Mayo',name:'MAMA Guesthouse Haeundae',det:'',status:'ok',link:''},
+  {lbl:'🇯🇵 Okinawa · 3 noches · 19–22 Mayo',name:"Y's CABIN&HOTEL Naha Kokusai Street",det:'',status:'ok',link:''},
+  {lbl:'🇯🇵 Osaka · 2 noches · 22–24 Mayo',name:'Hostel Mitsuwaya Osaka',det:'',status:'ok',link:''},
+  {lbl:'🇯🇵 Kioto · 3 noches · 24–27 Mayo',name:'Piece Hostel Sanjo',det:'',status:'ok',link:''},
+  {lbl:'🇯🇵 Tokio · 4 noches · 27–31 Mayo',name:'Resol Poshtel Tokyo Asakusa',det:'',status:'ok',link:''},
+];
+
+const PASAJES_DATA = [
+  {lbl:'Vuelo principal · ~$1,742 USD',name:'Buenos Aires → Seúl · Tokio → Buenos Aires',det:'Salida BA 22:00 del 13 May · Llegada Seúl 16:00 del 14 May · Regreso 31 May 20:40',status:'ok',link:''},
+  {lbl:'Vuelo · ~$68 USD',name:'Busan → Okinawa',det:'19 Mayo · Salida 8:00 / Llegada 10:00',status:'ok',link:''},
+  {lbl:'Vuelo · ~$55 USD',name:'Okinawa → Osaka',det:'22 Mayo · Salida 12:30 / Llegada 14:35',status:'ok',link:''},
+  {lbl:'Tren · Korail',name:'Seúl → Busan',det:'17 Mayo · Salida 8:57 / Llegada 11:15',status:'ok',link:''},
+  {lbl:'Tren · Comprar en Osaka',name:'Osaka → Nara → Kioto',det:'24 Mayo · Osaka→Nara 8:00→9:00 / Nara→Kioto 16:00→17:00',status:'p',link:''},
+  {lbl:'Tren Shinkansen · Comprar 1 mes antes · Asientos E izquierdo',name:'Kioto → Tokio',det:'27 Mayo · Salida 8:00 / Llegada 10:00',status:'p',link:''},
+  {lbl:'Ferry · Reservar 2 meses antes',name:'Tokashiki Island',det:'20 Mayo',status:'p',link:''},
+  {lbl:'Ferry',name:'Zamami Island',det:'21 Mayo',status:'ok',link:''},
+  {lbl:'Klook · Pendiente',name:'Sky Capsule Mipo → Cheongsapo',det:'18 Mayo',status:'p',link:''},
+];
+
+const TOURS_DATA = [
+  {name:'Free Walking Tour Seoul',det:'🇰🇷 Seúl · 15 Mayo D2 · 11:00 am · ~2 hs',link:''},
+  {name:'Free Walking Tour Osaka',det:'🇯🇵 Osaka · 23 Mayo D10 · 14:30 · 3 hs · Yasaka · Dotonbori',link:''},
+  {name:'Free Walking Tour Kioto',det:'🇯🇵 Kioto · 25 Mayo D12 · 15:00 · 2h45 · Camino del Filósofo',link:''},
+  {name:'Free Walking Tour Asakusa',det:'🇯🇵 Tokio · 28 Mayo D15 · 9:00 · 2–2.30 hs',link:''},
+  {name:'Free Walking Tour Shinjuku',det:'🇯🇵 Tokio · 29 Mayo D16 · 18:30 · 2.5–3 hs',link:''},
+  {name:'Show de drones Gwanganli Beach',det:'🇰🇷 Busan · 17 Mayo (sábados) · gwangallimdrone.co.kr',link:'https://gwangallimdrone.co.kr'},
+];
+
+const PENDIENTES_DATA = [
+  {name:'K-ETA — documento para entrar a Corea',link:''},
+  {name:'Visit Japan Web — formulario ingreso Japón',link:''},
+  {name:'T-Money (Corea) — comprar al llegar',link:''},
+  {name:'Suica (Japón) — comprar al llegar a Tokio',link:''},
+  {name:'E-SIM de viaje',link:''},
+  {name:'Ferry Tokashiki Island — reservar 2 meses antes',link:''},
+  {name:'Sky Capsule Mipo → Cheongsapo — Klook',link:''},
+];
+
+// ══════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════
+function sw(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  document.getElementById('nb-'+id).classList.add('on');
+  document.getElementById('scrl').scrollTop=0;
+}
+
+// ══════════════════════════════════════════
+// ITINERARY ACCORDION
+// ══════════════════════════════════════════
+function tog(id){
+  const b=document.getElementById(id),c=document.getElementById('cv-'+id);
+  const o=b.classList.toggle('o');c.classList.toggle('o',o);
+// ═══════════════════════════════════════════════════════
+// STORAGE — persist everything in localStorage
+// ═══════════════════════════════════════════════════════
+const STORE_KEY = 'asia2026_v2';
+
+function saveAll() {
+  const data = {
+    itinerary: {},   // listId -> [{text, done, badge, bold}]
+    meals: {},       // dayIdx-type -> [{text, eaten, bold}]
+    food: {},        // groupId -> [{text, eaten, bold}]
+    hotels: [],      // [{lbl,name,det,status,link}]
+    pasajes: [],
+    tours: [],
+    pendientes: [],
+  };
+
+  // itinerary lists
+  document.querySelectorAll('[id^="tl-"]').forEach(ul => {
+    data.itinerary[ul.id] = [...ul.querySelectorAll('.item-row')].map(li => ({
+      text: li.querySelector('.itxt').textContent,
+      done: li.classList.contains('dk'),
+      bold: li.querySelector('.itxt').classList.contains('bold'),
+      badge: (li.querySelector('.tbadge')||{}).className?.split(' ').find(c=>c.startsWith('tb-')) || null,
+    }));
+  });
+
+  // meals
+  document.querySelectorAll('[id^="ml-"]').forEach(ul => {
+    data.meals[ul.id] = [...ul.querySelectorAll('.item-row')].map(li => ({
+      text: li.querySelector('.itxt').textContent,
+      eaten: li.classList.contains('eaten'),
+      bold: li.querySelector('.itxt').classList.contains('bold'),
+    }));
+  });
+
+  // food tags
+  document.querySelectorAll('[id^="fg-"]').forEach(div => {
+    data.food[div.id] = [...div.querySelectorAll('.ft')].map(sp => ({
+      text: sp.querySelector('span').textContent,
+      eaten: sp.classList.contains('e'),
+      bold: sp.classList.contains('bold-item'),
+    }));
+  });
+
+  // hotels
+  document.querySelectorAll('#hotels-list .hc').forEach(c => {
+    data.hotels.push({
+      lbl: (c.querySelector('.hclbl')||{}).textContent||'',
+      name: (c.querySelector('.hcname')||{}).textContent||'',
+      det: (c.querySelector('.hcdet')||{}).textContent||'',
+      status: c.querySelector('.st-ok') ? 'ok' : 'p',
+      link: (c.querySelector('.linp')||{}).value||'',
+    });
+  });
+
+  // pasajes
+  document.querySelectorAll('#pasajes-list .hc').forEach(c => {
+    data.pasajes.push({
+      lbl: (c.querySelector('.hclbl')||{}).textContent||'',
+      name: (c.querySelector('.hcname')||{}).textContent||'',
+      det: (c.querySelector('.hcdet')||{}).textContent||'',
+      status: c.querySelector('.st-ok') ? 'ok' : 'p',
+      link: (c.querySelector('.linp')||{}).value||'',
+    });
+  });
+
+  // tours
+  document.querySelectorAll('#tours-list .hc').forEach(c => {
+    data.tours.push({
+      name: (c.querySelector('.hcname')||{}).textContent||'',
+      det: (c.querySelector('.hcdet')||{}).textContent||'',
+      link: (c.querySelector('.linp')||{}).value||'',
+    });
+  });
+
+  // pendientes
+  document.querySelectorAll('#pendientes-list .hc').forEach(c => {
+    data.pendientes.push({
+      name: (c.querySelector('.hcname')||{}).textContent||'',
+      link: (c.querySelector('.linp')||{}).value||'',
+    });
+  });
+
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e){}
+}
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)||'null'); } catch(e){ return null; }
+}
+
+// Auto-save on any interaction
+document.addEventListener('click', () => setTimeout(saveAll, 200));
+document.addEventListener('input', () => setTimeout(saveAll, 500));
+document.addEventListener('touchend', () => setTimeout(saveAll, 300));
+
+// ═══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function sw(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  document.getElementById('nb-' + id).classList.add('on');
+  document.getElementById('scrl').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════════════════
+// ACCORDION
+// ═══════════════════════════════════════════════════════
+function tog(id) {
+  const b = document.getElementById(id), c = document.getElementById('cv-' + id);
+  const o = b.classList.toggle('o'); c.classList.toggle('o', o);
+}
+function togMeal(id) {
+  const b = document.getElementById(id), c = document.getElementById('cv-' + id);
+  const o = b.classList.toggle('o'); c.classList.toggle('o', o);
+}
+
+// ═══════════════════════════════════════════════════════
+// DRAG & DROP — works ACROSS sections, desktop + mobile
+// ═══════════════════════════════════════════════════════
+let dragSrc = null;
+let touchClone = null;
+let touchItem = null;
+
+function initDrag(li) {
+  // ── Desktop drag ──
+  li.draggable = true;
+  li.addEventListener('dragstart', e => {
+    dragSrc = li;
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => li.classList.add('dragging'), 0);
+  });
+  li.addEventListener('dragend', () => {
+    li.classList.remove('dragging');
+    clearDragOver();
+    dragSrc = null;
+    saveAll();
+  });
+
+  // ── Desktop drop target ──
+  li.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (!dragSrc || dragSrc === li) return;
+    clearDragOver();
+    li.classList.add('drag-over');
+  });
+  li.addEventListener('dragleave', () => li.classList.remove('drag-over'));
+  li.addEventListener('drop', e => {
+    e.preventDefault();
+    if (!dragSrc || dragSrc === li) return;
+    dropOnto(li);
+    saveAll();
+  });
+
+  // ── Mobile touch drag via handle ──
+  const dh = li.querySelector('.drag-h');
+  if (!dh) return;
+
+  dh.addEventListener('touchstart', e => {
+    e.preventDefault();
+    touchItem = li;
+    li.classList.add('dragging');
+
+    // visual ghost
+    touchClone = li.cloneNode(true);
+    touchClone.style.cssText = `position:fixed;pointer-events:none;opacity:.7;z-index:9999;
+      width:${li.offsetWidth}px;left:${li.getBoundingClientRect().left}px;
+      top:${li.getBoundingClientRect().top}px;background:var(--s);
+      border:1px solid var(--b);border-radius:var(--rs);`;
+    document.body.appendChild(touchClone);
+  }, { passive: false });
+
+  dh.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    if (touchClone) {
+      touchClone.style.left = (t.clientX - li.offsetWidth / 2) + 'px';
+      touchClone.style.top = (t.clientY - 20) + 'px';
+    }
+    clearDragOver();
+    // find element under finger, skip the clone
+    if (touchClone) touchClone.style.display = 'none';
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    if (touchClone) touchClone.style.display = '';
+    const target = el ? el.closest('li.item-row') : null;
+    if (target && target !== touchItem) target.classList.add('drag-over');
+  }, { passive: false });
+
+  dh.addEventListener('touchend', e => {
+    e.preventDefault();
+    if (touchClone) { touchClone.remove(); touchClone = null; }
+    li.classList.remove('dragging');
+    clearDragOver();
+
+    const t = e.changedTouches[0];
+    const tmp = touchItem;
+    touchItem = null;
+
+    // find drop target
+    if (tmp) tmp.style.display = 'none';
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    if (tmp) tmp.style.display = '';
+    const target = el ? el.closest('li.item-row') : null;
+
+    if (target && target !== tmp) {
+      dropOnto(target, tmp);
+    }
+    dragSrc = null;
+    saveAll();
+  }, { passive: false });
+}
+
+function dropOnto(target, src) {
+  const item = src || dragSrc;
+  if (!item || !target) return;
+  const targetUl = target.parentNode;
+  if (!targetUl) return;
+  // insert before or after depending on position
+  const rect = target.getBoundingClientRect();
+  // always insert before target for simplicity (feels natural)
+  targetUl.insertBefore(item, target);
+}
+
+function clearDragOver() {
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+}
+
+// Make UL lists accept drops from other lists (cross-section)
+function makeDraggable(ul) {
+  ul.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  });
+  ul.addEventListener('drop', e => {
+    e.preventDefault();
+    if (!dragSrc) return;
+    // if dropped on ul directly (not on item), append to end
+    if (e.target === ul || e.target.tagName === 'UL') {
+      ul.appendChild(dragSrc);
+    }
+    clearDragOver();
+    saveAll();
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// ITEM ROW BUILDER
+// ═══════════════════════════════════════════════════════
+function mkItem(txt, opts = {}) {
+  const li = document.createElement('li');
+  li.className = 'item-row' + (opts.done ? ' dk' : '') + (opts.eaten ? ' eaten' : '');
+
+  // drag handle
+  const dh = document.createElement('span');
+  dh.className = 'drag-h'; dh.textContent = '⠿';
+  li.appendChild(dh);
+
+  // checkbox / dot
+  if (opts.type === 'meal') {
+    const dot = document.createElement('span');
+    dot.className = 'meal-dot'; dot.textContent = '✓';
+    dot.onclick = () => { li.classList.toggle('eaten'); updPct(); saveAll(); };
+    li.appendChild(dot);
+  } else {
+    const ck = document.createElement('span');
+    ck.className = 'ckb'; ck.textContent = '✓';
+    ck.onclick = () => { li.classList.toggle('dk'); updPct(); saveAll(); };
+    li.appendChild(ck);
+  }
+
+  // text
+  const tx = document.createElement('span');
+  tx.className = 'itxt' + (opts.bold ? ' bold' : '');
+  tx.contentEditable = 'true';
+  tx.textContent = txt;
+  tx.spellcheck = false;
+  tx.addEventListener('blur', saveAll);
+  li.appendChild(tx);
+
+  // badge
+  if (opts.badge) {
+    const bd = document.createElement('span');
+    bd.className = 'tbadge ' + opts.badge;
+    const labels = { 'tb-t': 'Tour', 'tb-h': 'Hotel', 'tb-i': 'Info', 'tb-c': 'Café' };
+    bd.textContent = labels[opts.badge] || opts.badge;
+    li.appendChild(bd);
+  }
+
+  // delete
+  const del = document.createElement('button');
+  del.className = 'item-del'; del.textContent = '✕';
+  del.onclick = () => { li.remove(); updPct(); saveAll(); };
+  li.appendChild(del);
+
+  initDrag(li);
+  return li;
+}
+
+// ═══════════════════════════════════════════════════════
+// ITINERARY
+// ═══════════════════════════════════════════════════════
+function buildItinerary(saved) {
+  if (saved && saved.itinerary && Object.keys(saved.itinerary).length) {
+    // restore from save
+    Object.entries(saved.itinerary).forEach(([id, items]) => {
+      const ul = document.getElementById(id);
+      if (!ul) return;
+      makeDraggable(ul);
+      items.forEach(item => {
+        ul.appendChild(mkItem(item.text, {
+          bold: item.bold, badge: item.badge,
+          type: 'task', done: item.done
+        }));
+      });
+    });
+  } else {
+    // build from defaults
+    Object.entries(IT_DATA).forEach(([key, items]) => {
+      const ul = document.getElementById('tl-' + key);
+      if (!ul) return;
+      makeDraggable(ul);
+      items.forEach(item => {
+        ul.appendChild(mkItem(item.t, { badge: item.b, type: 'task' }));
+      });
+    });
+  }
+  // also make all other ULs draggable targets
+  document.querySelectorAll('.elist').forEach(ul => makeDraggable(ul));
+  updPct();
+}
+
+function addIK(e, inp, day, sec) {
+  if (e.key !== 'Enter') return;
+  const v = inp.value.trim(); if (!v) return;
+  const ul = document.getElementById('tl-' + day + '-' + sec);
+  if (ul) { ul.appendChild(mkItem(v, { type: 'task' })); updPct(); saveAll(); }
+  inp.value = '';
+}
+
+// ═══════════════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════════════
+const DAY_IDS = ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d11','d12','d13','d14','d15','d16','d17','d18'];
+function updPct() {
+  let tot = 0, don = 0;
+  DAY_IDS.forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    const all = b.querySelectorAll('.item-row');
+    const dk = b.querySelectorAll('.item-row.dk');
+    tot += all.length; don += dk.length;
+    const p = document.getElementById('dp-' + id);
+    if (p && all.length) {
+      p.textContent = dk.length + '/' + all.length;
+      p.className = 'dprog' + (dk.length === all.length ? ' ok' : '');
+    }
+  });
+  const pct = tot ? Math.round(don / tot * 100) : 0;
+  document.getElementById('pct').textContent = pct;
+  document.getElementById('pbf').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════════════
+// MEALS
+// ═══════════════════════════════════════════════════════
+const MTYPE_LABELS = { bk: 'Desayuno', al: 'Almuerzo', mr: 'Merienda', cn: 'Cena' };
+const MTYPE_CLS = { bk: 'mtype-bk', al: 'mtype-al', mr: 'mtype-mr', cn: 'mtype-cn' };
+
+function buildMeals(saved) {
+  const cont = document.getElementById('meals-container');
+  MEALS_DATA.forEach((dayData, di) => {
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    const mid = 'm-' + di;
+
+    // group by type
+    const groups = {};
+    dayData.items.forEach(item => {
+      if (!groups[item.type]) groups[item.type] = [];
+      groups[item.type].push(item);
+    });
+
+    let bodyHTML = `<div class="meal-hdr" onclick="togMeal('${mid}')">
+      <span class="meal-date">${dayData.label.split('·')[0].trim()}</span>
+      <span class="meal-title">${dayData.label.split('·').slice(1).join('·').trim()}</span>
+      <span class="chv" id="cv-${mid}">▶</span>
+    </div>
+    <div class="meal-body" id="${mid}">`;
+
+    ['bk', 'al', 'mr', 'cn'].forEach(type => {
+      // only create section if default data OR saved data has it
+      const hasSaved = saved && saved.meals && saved.meals['ml-' + mid + '-' + type];
+      if (!groups[type] && !hasSaved) return;
+      bodyHTML += `<div class="msec"><span class="mtype ${MTYPE_CLS[type]}">${MTYPE_LABELS[type]}</span>
+        <ul class="elist" id="ml-${mid}-${type}"></ul></div>`;
+    });
+
+    bodyHTML += `<div class="madd">
+      <select class="madd-sel" id="msel-${mid}" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 8px;border:1px solid var(--b);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none;margin-right:4px">
+        <option value="bk">Desayuno</option>
+        <option value="al">Almuerzo</option>
+        <option value="mr">Merienda</option>
+        <option value="cn" selected>Cena</option>
+      </select>
+      <input class="madd-i" id="mi-${mid}" placeholder="+ Agregar comida…" onkeydown="addMealK(event,'${mid}')">
+      <button class="madd-b" onclick="addMealBtn('${mid}')">+</button>
+    </div></div>`;
+
+    card.innerHTML = bodyHTML;
+    cont.appendChild(card);
+
+    // populate
+    ['bk', 'al', 'mr', 'cn'].forEach(type => {
+      const ul = card.querySelector('#ml-' + mid + '-' + type);
+      if (!ul) return;
+      makeDraggable(ul);
+      if (saved && saved.meals && saved.meals['ml-' + mid + '-' + type]) {
+        saved.meals['ml-' + mid + '-' + type].forEach(item => {
+          ul.appendChild(mkItem(item.text, { bold: item.bold, type: 'meal', eaten: item.eaten }));
+        });
+      } else if (groups[type]) {
+        groups[type].forEach(item => {
+          ul.appendChild(mkItem(item.name, { bold: item.bold, type: 'meal' }));
+        });
+      }
+    });
+  });
+}
+
+function addMealK(e, mid) { if (e.key === 'Enter') addMealItem(mid); }
+function addMealBtn(mid) { addMealItem(mid); }
+function addMealItem(mid) {
+  const inp = document.getElementById('mi-' + mid);
+  const sel = document.getElementById('msel-' + mid);
+  const v = inp.value.trim(); if (!v) return;
+  const type = sel.value;
+  let ul = document.getElementById('ml-' + mid + '-' + type);
+  if (!ul) {
+    const body = document.getElementById(mid);
+    const madd = body.querySelector('.madd');
+    const sec = document.createElement('div'); sec.className = 'msec';
+    sec.innerHTML = `<span class="mtype ${MTYPE_CLS[type]}">${MTYPE_LABELS[type]}</span><ul class="elist" id="ml-${mid}-${type}"></ul>`;
+    body.insertBefore(sec, madd);
+    ul = document.getElementById('ml-' + mid + '-' + type);
+    makeDraggable(ul);
+  }
+  ul.appendChild(mkItem(v, { type: 'meal' }));
+  inp.value = '';
+  saveAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// FOOD TAGS
+// ═══════════════════════════════════════════════════════
+function buildFood(saved) {
+  const cont = document.getElementById('food-container');
+  FOOD_DATA.forEach(group => {
+    const fc = document.createElement('div'); fc.className = 'fc';
+    fc.innerHTML = `<div class="fdest">${group.dest}</div><div class="ftags" id="${group.id}"></div>
+    <div class="fadd"><input class="fadd-i" placeholder="+ Agregar plato…" onkeydown="addFoodK(event,this,'${group.id}')"><button class="fadd-b" onclick="addFoodB(this.previousElementSibling,'${group.id}')">+</button></div>`;
+    cont.appendChild(fc);
+    const ftags = fc.querySelector('.ftags');
+    const items = (saved && saved.food && saved.food[group.id]) || group.items.map(i => ({ text: i.n, eaten: false, bold: i.b }));
+    items.forEach(item => ftags.appendChild(mkFtag(item.text, item.bold, item.eaten)));
+  });
+}
+
+function mkFtag(txt, bold = false, eaten = false) {
+  const sp = document.createElement('span');
+  sp.className = 'ft' + (bold ? ' bold-item' : '') + (eaten ? ' e' : '');
+  const label = document.createElement('span');
+  label.textContent = txt;
+  label.style.cursor = 'pointer';
+  label.onclick = () => { sp.classList.toggle('e'); saveAll(); };
+  const del = document.createElement('button');
+  del.className = 'ft-del'; del.textContent = '✕';
+  del.onclick = e => { e.stopPropagation(); sp.remove(); saveAll(); };
+  sp.appendChild(label);
+  sp.appendChild(del);
+  return sp;
+}
+
+function addFoodK(e, inp, id) { if (e.key === 'Enter') addFood(inp, id); }
+function addFoodB(inp, id) { addFood(inp, id); }
+function addFood(inp, id) {
+  const v = inp.value.trim(); if (!v) return;
+  document.getElementById(id).appendChild(mkFtag(v, false, false));
+  inp.value = ''; saveAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// HOTELS / PASAJES / TOURS / PENDIENTES
+// ═══════════════════════════════════════════════════════
+function mkCard(lbl, name, det, status, link, listId) {
+  const div = document.createElement('div'); div.className = 'hc';
+  const uid = 'lk-' + Math.random().toString(36).slice(2, 8);
+  div.innerHTML = `
+    <button class="card-del" onclick="this.closest('.hc').remove();saveAll()">✕</button>
+    <div class="hclbl" contenteditable="true">${esc(lbl)}</div>
+    <div class="hcname" contenteditable="true">${esc(name)}</div>
+    ${det ? `<div class="hcdet" contenteditable="true">${esc(det)}</div>` : `<div class="hcdet" contenteditable="true" style="min-height:16px"></div>`}
+    <span class="st-${status}">${status === 'ok' ? 'Reservado ✅' : 'Pendiente'}</span>
+    <div class="llbl">Link de reserva</div>
+    <div class="lrow">
+      <input class="linp" type="url" id="${uid}" value="${esc(link)}" placeholder="https://…" onblur="saveAll()">
+      <button class="lbtn" onclick="oL('${uid}')">Abrir</button>
+    </div>`;
+  document.getElementById(listId).appendChild(div);
+}
+
+function buildHotels(saved) {
+  const list = (saved && saved.hotels && saved.hotels.length) ? saved.hotels : HOTELS_DATA;
+  list.forEach(h => mkCard(h.lbl, h.name, h.det || '', h.status, h.link, 'hotels-list'));
+}
+function buildPasajes(saved) {
+  const list = (saved && saved.pasajes && saved.pasajes.length) ? saved.pasajes : PASAJES_DATA;
+  list.forEach(p => mkCard(p.lbl, p.name, p.det || '', p.status, p.link, 'pasajes-list'));
+}
+
+function addHotel() {
+  const c = v('h-city'), n = v('h-name'), d = v('h-dates'), l = v('h-link');
+  if (!n) return;
+  mkCard(c || 'Hotel', n, d, 'p', l, 'hotels-list');
+  ['h-city','h-name','h-dates','h-link'].forEach(id => document.getElementById(id).value = '');
+  saveAll();
+}
+function addPasaje() {
+  const l = v('p-lbl'), n = v('p-name'), d = v('p-det'), lk = v('p-link');
+  if (!n) return;
+  mkCard(l || 'Pasaje', n, d, 'p', lk, 'pasajes-list');
+  ['p-lbl','p-name','p-det','p-link'].forEach(id => document.getElementById(id).value = '');
+  saveAll();
+}
+
+function mkTourCard(name, det, link) {
+  const div = document.createElement('div'); div.className = 'hc';
+  const uid = 'lk-t-' + Math.random().toString(36).slice(2, 8);
+  div.innerHTML = `
+    <button class="card-del" onclick="this.closest('.hc').remove();saveAll()">✕</button>
+    <div class="hcname" contenteditable="true">${esc(name)}</div>
+    <div class="hcdet" contenteditable="true">${esc(det)}</div>
+    <span class="st-ok">Reservado ✅</span>
+    <div class="llbl">Link</div>
+    <div class="lrow"><input class="linp" type="url" id="${uid}" value="${esc(link)}" placeholder="https://…" onblur="saveAll()"><button class="lbtn" onclick="oL('${uid}')">Abrir</button></div>`;
+  document.getElementById('tours-list').appendChild(div);
+}
+function mkPendCard(name, link) {
+  const div = document.createElement('div'); div.className = 'hc';
+  const uid = 'lk-p-' + Math.random().toString(36).slice(2, 8);
+  div.innerHTML = `
+    <button class="card-del" onclick="this.closest('.hc').remove();saveAll()">✕</button>
+    <div class="hcname" contenteditable="true">${esc(name)}</div>
+    <span class="st-p">Pendiente</span>
+    <div class="llbl">Link (opcional)</div>
+    <div class="lrow"><input class="linp" type="url" id="${uid}" value="${esc(link)}" placeholder="https://…" onblur="saveAll()"><button class="lbtn" onclick="oL('${uid}')">Abrir</button></div>`;
+  document.getElementById('pendientes-list').appendChild(div);
+}
+
+function buildTours(saved) {
+  const list = (saved && saved.tours && saved.tours.length) ? saved.tours : TOURS_DATA;
+  list.forEach(t => mkTourCard(t.name, t.det, t.link));
+}
+function buildPendientes(saved) {
+  const list = (saved && saved.pendientes && saved.pendientes.length) ? saved.pendientes : PENDIENTES_DATA;
+  list.forEach(p => mkPendCard(p.name, p.link));
+}
+
+function addTour() {
+  const n = v('tour-name'), d = v('tour-det'), l = v('tour-link');
+  if (!n) return;
+  mkTourCard(n, d, l);
+  ['tour-name','tour-det','tour-link'].forEach(id => document.getElementById(id).value = '');
+  saveAll();
+}
+function addPendiente() {
+  const n = v('pend-name'); if (!n) return;
+  mkPendCard(n, '');
+  document.getElementById('pend-name').value = '';
+  saveAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function oL(id) {
+  const el = document.getElementById(id); if (!el) return;
+  const val = el.value.trim();
+  if (val && val.startsWith('http')) window.open(val, '_blank');
+  else el.focus();
+}
+function v(id) { return document.getElementById(id).value.trim(); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+const saved = loadSaved();
+buildItinerary(saved);
+buildMeals(saved);
+buildFood(saved);
+buildHotels(saved);
+buildPasajes(saved);
+buildTours(saved);
+buildPendientes(saved);
+</script>
+</body>
+</html>
